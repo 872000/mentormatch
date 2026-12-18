@@ -19,6 +19,12 @@ class TestNormalizeTags:
     def test_deduplicates(self):
         assert matching.normalize_tags("python, Python, PYTHON") == {"python"}
 
+    def test_blank_and_comma_only_tags_give_empty_set(self):
+        # Profiles saved with stray separators must not invent empty tags
+        # that could then "match" another blank profile.
+        assert matching.normalize_tags("  , ,  ") == set()
+        assert matching.normalize_tags("Python,, Django,") == {"python", "django"}
+
 
 @pytest.mark.django_db
 class TestScorePair:
